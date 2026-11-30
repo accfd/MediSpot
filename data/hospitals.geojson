@@ -1,0 +1,190 @@
+{
+  "type": "FeatureCollection",
+  "name": "hospitals_sample",
+  "crs": {
+    "type": "name",
+    "properties": { "name": "urn:ogc:def:crs:OGC:1.3:CRS84" }
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 1,
+        "nama": "RSUP Dr. Hasan Sadikin Bandung",
+        "kategori": "RS Umum",
+        "kelas": "Kelas A",
+        "provinsi": "Jawa Barat",
+        "kota": "Kota Bandung",
+        "alamat": "Jl. Pasteur No. 38, Sukajadi, Kota Bandung",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(022) 2034953"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [107.5988, -6.8977]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 2,
+        "nama": "RS Santo Borromeus",
+        "kategori": "RS Umum",
+        "kelas": "Kelas B",
+        "provinsi": "Jawa Barat",
+        "kota": "Kota Bandung",
+        "alamat": "Jl. Ir. H. Juanda No. 100, Coblong, Kota Bandung",
+        "kepemilikan": "Swasta",
+        "telepon": "(022) 2552000"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [107.6137, -6.8942]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 3,
+        "nama": "RS Mata Cicendo",
+        "kategori": "RS Khusus",
+        "kelas": "Kelas A",
+        "provinsi": "Jawa Barat",
+        "kota": "Kota Bandung",
+        "alamat": "Jl. Cicendo No. 4, Sumur Bandung, Kota Bandung",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(022) 4231280"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [107.6039, -6.9125]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 4,
+        "nama": "RSUD Al Ihsan Provinsi Jawa Barat",
+        "kategori": "RS Umum",
+        "kelas": "Kelas B",
+        "provinsi": "Jawa Barat",
+        "kota": "Kabupaten Bandung",
+        "alamat": "Jl. Ki Astramanggala, Baleendah, Kabupaten Bandung",
+        "kepemilikan": "Pemerintah Provinsi",
+        "telepon": "(022) 5940872"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [107.6258, -7.0052]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 5,
+        "nama": "Puskesmas Garuda",
+        "kategori": "Puskesmas",
+        "kelas": "Rawat Jalan",
+        "provinsi": "Jawa Barat",
+        "kota": "Kota Bandung",
+        "alamat": "Jl. Dadali No. 81, Andir, Kota Bandung",
+        "kepemilikan": "Pemerintah Kota",
+        "telepon": "(022) 6013883"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [107.5818, -6.9145]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 6,
+        "nama": "RSUPN Dr. Cipto Mangunkusumo (RSCM)",
+        "kategori": "RS Umum",
+        "kelas": "Kelas A",
+        "provinsi": "DKI Jakarta",
+        "kota": "Jakarta Pusat",
+        "alamat": "Jl. Pangeran Diponegoro No. 71, Senen, Jakarta Pusat",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(021) 1500135"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.8473, -6.1976]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 7,
+        "nama": "RS Jantung dan Pembuluh Darah Harapan Kita",
+        "kategori": "RS Khusus",
+        "kelas": "Kelas A",
+        "provinsi": "DKI Jakarta",
+        "kota": "Jakarta Barat",
+        "alamat": "Jl. Letjen S. Parman Kav. 87, Palmerah, Jakarta Barat",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(021) 5684093"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [106.7984, -6.1843]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 8,
+        "nama": "RSUP Dr. Sardjito",
+        "kategori": "RS Umum",
+        "kelas": "Kelas A",
+        "provinsi": "DI Yogyakarta",
+        "kota": "Kabupaten Sleman",
+        "alamat": "Jl. Kesehatan No. 1, Mlati, Kabupaten Sleman",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(0274) 587333"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [110.3735, -7.7686]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 9,
+        "nama": "RSUP Dr. Kariadi Semarang",
+        "kategori": "RS Umum",
+        "kelas": "Kelas A",
+        "provinsi": "Jawa Tengah",
+        "kota": "Kota Semarang",
+        "alamat": "Jl. DR. Sutomo No. 16, Semarang Selatan, Kota Semarang",
+        "kepemilikan": "Kementerian Kesehatan",
+        "telepon": "(024) 8413476"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [110.4075, -6.9942]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": 10,
+        "nama": "RSUD Dr. Soetomo",
+        "kategori": "RS Umum",
+        "kelas": "Kelas A",
+        "provinsi": "Jawa Timur",
+        "kota": "Kota Surabaya",
+        "alamat": "Jl. Mayjen Prof. Dr. Moestopo No. 6-8, Gubeng, Kota Surabaya",
+        "kepemilikan": "Pemerintah Provinsi",
+        "telepon": "(031) 5501078"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [112.7582, -7.2683]
+      }
+    }
+  ]
+}

@@ -1,0 +1,1944 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediSpot — WebGIS Pemetaan &amp; Analisis Jangkauan Fasilitas Kesehatan</title>
+
+  <!-- Font Modern (dengan fallback sistem agar tetap rapi saat offline) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet.js CSS (Library Utama WebGIS) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <!-- Leaflet.markercluster CSS (Untuk pengelompokan titik / clustering) -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+  />
+
+  <style>
+    /* =========================================================================
+       1. VARIABEL TEMA & RESET DASAR
+       ========================================================================= */
+    :root {
+      --primary: #0d9488;        /* Teal Kesehatan */
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --accent: #2563eb;         /* Biru Aksen */
+      --danger: #e11d48;         /* Merah Peringatan */
+      --warning: #d97706;        /* Amber */
+      --success: #059669;        /* Hijau */
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.12);
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --sidebar-width: 370px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--text-main);
+      background: var(--bg-app);
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       2. LAYOUT UTAMA (SIDEBAR + AREA PETA)
+       ========================================================================= */
+    .app-container {
+      display: flex;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* --- SIDEBAR --- */
+    .sidebar {
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      height: 100%;
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.28s ease, margin-left 0.28s ease;
+    }
+
+    .sidebar.collapsed {
+      margin-left: calc(var(--sidebar-width) * -1);
+    }
+
+    .sidebar-header {
+      padding: 18px 20px 14px;
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    .btn-icon-header {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background 0.15s;
+    }
+
+    .btn-icon-header:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    /* Konten Sidebar yang bisa di-scroll */
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-body::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-body::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 99px;
+    }
+
+    .section-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* =========================================================================
+       3. FORM PENCARIAN & FILTER
+       ========================================================================= */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 32px 9px 34px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .btn-clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .btn-clear-search.visible {
+      display: inline-block;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .form-group select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .form-group select:focus {
+      border-color: var(--primary);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      border-color: #cbd5e1;
+      color: var(--text-main);
+    }
+
+    .btn-secondary:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-analysis {
+      width: 100%;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      padding: 9px 12px;
+    }
+
+    .btn-analysis:hover {
+      background: #dbeafe;
+    }
+
+    .btn-analysis.active {
+      background: #1d4ed8;
+      border-color: #1e40af;
+      color: #ffffff;
+    }
+
+    /* =========================================================================
+       4. PANEL STATISTIK RINGKAS
+       ========================================================================= */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .stat-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.1;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .category-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .cat-bar-item {
+      font-size: 0.76rem;
+    }
+
+    .cat-bar-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 3px;
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .cat-bar-track {
+      height: 6px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.3s ease;
+    }
+
+    /* =========================================================================
+       5. TOGGLE LAYER & ANALISIS JANGKAUAN
+       ========================================================================= */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-item.disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .toggle-label {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .toggle-title {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .toggle-desc {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* Switch modern */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #cbd5e1;
+      transition: 0.2s;
+      border-radius: 99px;
+    }
+
+    .slider::before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    }
+
+    .switch input:checked + .slider {
+      background-color: var(--primary);
+    }
+
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+    }
+
+    .analysis-result {
+      margin-top: 10px;
+      padding: 10px 11px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      display: none;
+    }
+
+    .analysis-result.visible {
+      display: block;
+    }
+
+    .badge-coverage {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .badge-in {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .badge-out {
+      background: #ffe4e6;
+      color: #9f1239;
+    }
+
+    /* =========================================================================
+       6. DAFTAR HASIL FASILITAS DI SIDEBAR
+       ========================================================================= */
+    .facility-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 250px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .facility-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s, background 0.15s;
+    }
+
+    .facility-item:hover {
+      border-color: var(--primary);
+      background: #f0fdfa;
+    }
+
+    .facility-item-name {
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .facility-item-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .pill-cat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+
+    .dot-cat {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    /* =========================================================================
+       7. AREA PETA, TOMBOL FLOATING & LEGENDA
+       ========================================================================= */
+    .map-wrapper {
+      flex: 1;
+      position: relative;
+      height: 100%;
+      width: 100%;
+    }
+
+    #map {
+      height: 100%;
+      width: 100%;
+      z-index: 1;
+    }
+
+    /* Tombol buka sidebar saat sidebar ditutup */
+    .btn-open-sidebar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 900;
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-md);
+      display: none;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .btn-open-sidebar.visible {
+      display: inline-flex;
+    }
+
+    /* Banner Error / Status Data */
+    .alert-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1200;
+      max-width: 620px;
+      width: calc(100% - 32px);
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-left: 5px solid var(--danger);
+      color: #881337;
+      border-radius: 10px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow-md);
+      display: none;
+      font-size: 0.82rem;
+      line-height: 1.5;
+    }
+
+    .alert-banner.warning {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left-color: var(--warning);
+      color: #78350f;
+    }
+
+    .alert-banner.visible {
+      display: block;
+    }
+
+    .alert-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .alert-close {
+      background: transparent;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: inherit;
+      line-height: 1;
+    }
+
+    .alert-banner code {
+      background: rgba(0, 0, 0, 0.07);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    /* Legenda Mengambang di Pojok Kanan Bawah */
+    .map-legend {
+      position: absolute;
+      bottom: 24px;
+      right: 14px;
+      z-index: 800;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+      box-shadow: var(--shadow-md);
+      min-width: 175px;
+      font-size: 0.76rem;
+    }
+
+    .legend-title {
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 7px;
+      font-size: 0.78rem;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+      color: var(--text-main);
+    }
+
+    .legend-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    .legend-buffer {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(13, 148, 136, 0.2);
+      border: 1.5px dashed #0d9488;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================================
+       8. KUSTOMISASI POPUP & MARKER LEAFLET
+       ========================================================================= */
+    .leaflet-popup-content-wrapper {
+      border-radius: 12px;
+      padding: 0;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .leaflet-popup-content {
+      margin: 0;
+      width: 280px !important;
+      font-family: inherit;
+    }
+
+    .popup-card {
+      font-size: 0.8rem;
+      line-height: 1.45;
+    }
+
+    .popup-header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #ffffff;
+      padding: 12px 14px;
+    }
+
+    .popup-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      padding-right: 14px;
+    }
+
+    .popup-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .popup-badge {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 2px 7px;
+      border-radius: 99px;
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
+
+    .popup-body {
+      padding: 11px 14px 13px;
+      background: #ffffff;
+    }
+
+    .popup-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 0.76rem;
+    }
+
+    .popup-row strong {
+      color: var(--text-muted);
+      min-width: 78px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .popup-row span {
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .popup-actions {
+      display: flex;
+      gap: 7px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .popup-btn {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-main);
+    }
+
+    .popup-btn:hover {
+      background: #e2e8f0;
+    }
+
+    .popup-btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .popup-btn-primary:hover {
+      background: var(--primary-dark);
+      color: #ffffff;
+    }
+
+    /* Custom Marker Bulat */
+    .custom-marker-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2.5px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.38);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* =========================================================================
+       9. RESPONSIF (MOBILE / LAYAR KECIL)
+       ========================================================================= */
+    @media (max-width: 768px) {
+      :root {
+        --sidebar-width: 310px;
+      }
+
+      .sidebar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        margin-left: 0 !important;
+      }
+
+      .sidebar.collapsed {
+        transform: translateX(-100%);
+      }
+
+      .map-legend {
+        bottom: 14px;
+        right: 10px;
+        padding: 8px 10px;
+        min-width: 145px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- =======================================================================
+         PANEL SIDEBAR (PENCARIAN, FILTER, STATISTIK, LAYER, HASIL)
+         ======================================================================= -->
+    <aside id="sidebar" class="sidebar">
+      <header class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" title="MediSpot">+</div>
+          <div>
+            <div class="brand-title">MediSpot WebGIS</div>
+            <div class="brand-subtitle">Pemetaan &amp; Jangkauan Fasilitas Kesehatan</div>
+          </div>
+        </div>
+        <button id="btnCloseSidebar" class="btn-icon-header" title="Sembunyikan Sidebar" aria-label="Sembunyikan Sidebar">
+          &#10094;
+        </button>
+      </header>
+
+      <div class="sidebar-body">
+        <!-- 1. PENCARIAN & FILTER -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Pencarian &amp; Filter</span>
+          </div>
+
+          <div class="search-box">
+            <span class="search-icon">&#128269;</span>
+            <input
+              type="text"
+              id="searchInput"
+              placeholder="Cari nama RS, kota, provinsi, alamat..."
+              autocomplete="off"
+            />
+            <button id="btnClearSearch" class="btn-clear-search" title="Hapus pencarian">&times;</button>
+          </div>
+
+          <div class="filter-grid">
+            <div class="form-group">
+              <label for="filterProvince">Provinsi / Wilayah</label>
+              <select id="filterProvince">
+                <option value="ALL">Semua Wilayah</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="filterCategory">Kategori Faskes</label>
+              <select id="filterCategory">
+                <option value="ALL">Semua Kategori</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="action-row">
+            <button id="btnResetFilter" class="btn btn-secondary" title="Kembalikan semua filter ke awal">
+              &#8634; Reset Filter
+            </button>
+            <button id="btnFitBounds" class="btn btn-primary" title="Sesuaikan zoom peta ke semua titik tampil">
+              &#127758; Fit Peta
+            </button>
+          </div>
+        </section>
+
+        <!-- 2. STATISTIK RINGKAS -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Statistik Ringkas</span>
+            <span id="statFilterBadge" style="font-weight: 500; text-transform: none; color: var(--primary-dark);">Semua Data</span>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-value" id="statVisibleCount">0</div>
+              <div class="stat-sub" id="statTotalSubtitle">dari 0 fasilitas</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-value" id="statRegionCount">0</div>
+              <div class="stat-sub">wilayah tercakup</div>
+            </div>
+          </div>
+
+          <div id="categoryBars" class="category-bars">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+        </section>
+
+        <!-- 3. KONTROL LAYER & CLUSTERING -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Kontrol Layer Peta</span>
+          </div>
+
+          <div class="toggle-list">
+            <label class="toggle-item" for="togglePoints">
+              <div class="toggle-label">
+                <span class="toggle-title">Titik Fasilitas Kesehatan</span>
+                <span class="toggle-desc" id="pointsLayerDesc">data/hospitals.geojson</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="togglePoints" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-item" id="bufferToggleItem" for="toggleBuffer">
+              <div class="toggle-label">
+                <span class="toggle-title">Radius Jangkauan (Buffer 5 km)</span>
+                <span class="toggle-desc" id="bufferLayerDesc">Memuat layer buffer...</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="toggleBuffer" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
+
+            <label class="toggle-item" for="toggleCluster">
+              <div class="toggle-label">
+                <span class="toggle-title">Mode Marker Clustering</span>
+                <span class="toggle-desc">Kelompokkan titik saat zoom jauh</span>
+              </div>
+              <span class="switch">
+                <input type="checkbox" id="toggleCluster" checked />
+                <span class="slider"></span>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- 4. FITUR KREATIF: ANALISIS JANGKAUAN INTERAKTIF -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Analisis Jangkauan</span>
+          </div>
+
+          <button id="btnNearestMode" class="btn btn-analysis">
+            &#128205; Cek Faskes Terdekat (Klik Peta)
+          </button>
+
+          <div id="analysisResult" class="analysis-result">
+            <!-- Hasil jarak Haversine ke faskes terdekat tampil di sini -->
+          </div>
+        </section>
+
+        <!-- 5. DAFTAR FASILITAS TAMPIL -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Daftar Fasilitas</span>
+            <span id="listCountLabel" style="font-weight: 600; color: var(--text-main);">0 item</span>
+          </div>
+
+          <div id="facilityList" class="facility-list">
+            <div class="empty-state">Memuat data fasilitas kesehatan...</div>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- =======================================================================
+         AREA PETA INTERAKTIF LEAFLET
+         ======================================================================= -->
+    <main class="map-wrapper">
+      <button id="btnOpenSidebar" class="btn-open-sidebar" aria-label="Buka Sidebar">
+        &#9776; Panel MediSpot
+      </button>
+
+      <!-- Banner Penanganan Error (CORS file:// atau GeoJSON tidak ditemukan) -->
+      <div id="alertBanner" class="alert-banner" role="alert">
+        <div class="alert-header">
+          <span id="alertTitle">Peringatan</span>
+          <button id="btnCloseAlert" class="alert-close" aria-label="Tutup">&times;</button>
+        </div>
+        <div id="alertMessage"></div>
+      </div>
+
+      <!-- Kontainer Peta -->
+      <div id="map"></div>
+
+      <!-- Legenda Peta -->
+      <div class="map-legend" id="mapLegend">
+        <div class="legend-title">Legenda Peta</div>
+        <div id="legendItems">
+          <!-- Diisi otomatis sesuai kategori di GeoJSON -->
+        </div>
+        <div class="legend-item" style="margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
+          <span class="legend-buffer"></span>
+          <span>Radius Jangkauan (5 km)</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Leaflet.js JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Leaflet.markercluster JS -->
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+
+  <script>
+    /* =========================================================================
+       BAGIAN A: KONFIGURASI UTAMA (SESUAIKAN DENGAN EKSPOR GEOJSON QGIS ANDA)
+       ========================================================================= */
+    const MEDISPOT_CONFIG = {
+      // 1. Lokasi file GeoJSON statis (relatif terhadap index.html)
+      hospitalsUrl: 'data/hospitals.geojson',
+      bufferUrl: 'data/buffer_5km.geojson', // Opsional: jika belum ada, aplikasi tetap berjalan
+
+      // 2. Titik tengah & zoom awal peta (sebelum auto-fit ke data)
+      defaultCenter: [-6.9175, 107.6191], // Koordinat Bandung / Pulau Jawa
+      defaultZoom: 7,
+
+      // 3. Radius jangkauan (km) untuk analisis "Cek Faskes Terdekat"
+      coverageRadiusKm: 5,
+
+      // 4. PEMETAAN NAMA KOLOM / PROPERTI GEOJSON HASIL QGIS
+      //    Setiap atribut mendukung daftar alias (array). Sistem akan mengambil
+      //    kolom pertama yang ditemukan dan tidak kosong di file GeoJSON Anda.
+      //    >>> UBAH / TAMBAHKAN nama kolom QGIS Anda di bagian depan array ini! <<<
+      fields: {
+        name:      ['Name', 'nama', 'NAMA_RS', 'NAMOBJ', 'nama_faskes', 'name', 'faskes'],
+        category:  ['Class', 'Type', 'kategori', 'JENIS', 'jenis', 'tipe', 'type', 'category'],
+        kelas:     ['Type', 'kelas', 'KELAS', 'class', 'grade'],
+        province:  ['Province', 'provinsi', 'PROVINSI', 'WADMPR', 'province', 'prov'],
+        city:      ['District', 'kota', 'KAB_KOTA', 'WADMKK', 'kabupaten', 'city', 'wilayah'],
+        address:   ['Address', 'alamat', 'ALAMAT', 'address', 'lokasi'],
+        ownership: ['Hospital', 'kepemilikan', 'PEMILIK', 'pengelola', 'ownership', 'status'],
+        phone:     ['telepon', 'TELP', 'no_telp', 'phone']
+      },
+
+      // 5. Nilai fallback aman jika atribut di GeoJSON kosong / null / tidak ada
+      fallbacks: {
+        name: 'Fasilitas Kesehatan Tanpa Nama',
+        category: 'Lainnya',
+        kelas: '-',
+        province: 'Wilayah Tidak Diketahui',
+        city: '-',
+        address: 'Alamat belum tersedia',
+        ownership: '-',
+        phone: '-'
+      },
+
+      // 6. Warna marker berdasarkan nama kategori (case-insensitive match)
+      categoryColors: {
+        'rs umum': '#0d9488',     // Teal
+        'rumah sakit umum': '#0d9488',
+        'rs khusus': '#2563eb',   // Biru
+        'rumah sakit khusus': '#2563eb',
+        'puskesmas': '#16a34a',   // Hijau
+        'klinik': '#d97706',      // Amber
+        'default': '#6366f1'      // Indigo untuk kategori lainnya
+      }
+    };
+
+    /* =========================================================================
+       BAGIAN B: STATE APLIKASI
+       ========================================================================= */
+    const state = {
+      allHospitals: [],        // Array fitur titik dari hospitals.geojson (sudah dinormalisasi)
+      filteredHospitals: [],   // Array fitur titik yang lolos filter & pencarian
+      allBuffers: null,        // Raw GeoJSON FeatureCollection dari buffer_5km.geojson
+      hasBufferData: false,
+      markerMap: new Map(),    // Menyimpan referensi marker berdasarkan index fitur
+      nearestMode: false,      // Mode klik peta untuk cek jarak faskes terdekat
+      analysisLayer: null      // Layer sementara garis & titik hasil analisis
+    };
+
+    /* =========================================================================
+       BAGIAN C: INISIALISASI PETA LEAFLET & BASEMAP
+       ========================================================================= */
+    const map = L.map('map', {
+      center: MEDISPOT_CONFIG.defaultCenter,
+      zoom: MEDISPOT_CONFIG.defaultZoom,
+      zoomControl: false
+    });
+
+    // Pindahkan tombol zoom ke pojok kanan atas agar rapi
+    L.control.zoom({ position: 'topright' }).addTo(map);
+
+    // Pilihan Peta Dasar (Basemap)
+    const basemapCartoLight = L.tileLayer(
+      'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
+      {
+        attribution: '&copy; OpenStreetMap contributors &copy; CARTO',
+        maxZoom: 19
+      }
+    );
+
+    const basemapOSM = L.tileLayer(
+      'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19
+      }
+    );
+
+    const basemapSatellite = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri',
+        maxZoom: 18
+      }
+    );
+
+    // Gunakan Carto Light sebagai default agar titik & buffer terlihat kontras
+    basemapCartoLight.addTo(map);
+
+    L.control.layers(
+      {
+        'Peta Terang (Carto Light)': basemapCartoLight,
+        'OpenStreetMap Standar': basemapOSM,
+        'Citra Satelit (Esri)': basemapSatellite
+      },
+      null,
+      { position: 'topright' }
+    ).addTo(map);
+
+    // Layer Group untuk Buffer, Cluster, dan Titik Tanpa Cluster
+    let bufferLayerGroup = L.layerGroup().addTo(map);
+    let clusterLayerGroup = L.markerClusterGroup({
+      showCoverageOnHover: false,
+      maxClusterRadius: 48,
+      spiderfyOnMaxZoom: true
+    });
+    let plainPointsLayerGroup = L.layerGroup();
+
+    // Default: Clustering aktif
+    map.addLayer(clusterLayerGroup);
+
+    // Layer untuk garis & marker analisis faskes terdekat
+    state.analysisLayer = L.layerGroup().addTo(map);
+
+    /* =========================================================================
+       BAGIAN D: FUNGSI HELPER (NORMALISASI DATA, WARNA, ESCAPE HTML, HAVERSINE)
+       ========================================================================= */
+
+    /**
+     * Mengambil nilai properti dari objek properties GeoJSON berdasarkan daftar alias.
+     * Menggunakan pencarian case-insensitive agar toleran terhadap penamaan QGIS.
+     */
+    function getProp(properties, aliasList, fallbackValue) {
+      if (!properties || typeof properties !== 'object') return fallbackValue;
+
+      const keys = Object.keys(properties);
+      for (const alias of aliasList) {
+        // 1. Cek kecocokan persis
+        if (properties[alias] !== undefined && properties[alias] !== null && String(properties[alias]).trim() !== '') {
+          return String(properties[alias]).trim();
+        }
+        // 2. Cek kecocokan tanpa membedakan huruf besar/kecil
+        const matchedKey = keys.find(k => k.toLowerCase() === alias.toLowerCase());
+        if (matchedKey && properties[matchedKey] !== undefined && properties[matchedKey] !== null && String(properties[matchedKey]).trim() !== '') {
+          return String(properties[matchedKey]).trim();
+        }
+      }
+      return fallbackValue;
+    }
+
+    /** Mencegah XSS saat merender string dari GeoJSON ke HTML */
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    /** Mendapatkan warna marker berdasarkan kategori */
+    function getCategoryColor(categoryName) {
+      const normalized = (categoryName || '').toLowerCase().trim();
+      if (MEDISPOT_CONFIG.categoryColors[normalized]) {
+        return MEDISPOT_CONFIG.categoryColors[normalized];
+      }
+      // Pencocokan parsial (misal "RSU Kelas B" -> cocok dengan "rs umum")
+      if (normalized.includes('umum') || normalized.includes('rsu')) return MEDISPOT_CONFIG.categoryColors['rs umum'];
+      if (normalized.includes('khusus') || normalized.includes('rsk')) return MEDISPOT_CONFIG.categoryColors['rs khusus'];
+      if (normalized.includes('puskesmas')) return MEDISPOT_CONFIG.categoryColors['puskesmas'];
+      if (normalized.includes('klinik')) return MEDISPOT_CONFIG.categoryColors['klinik'];
+      return MEDISPOT_CONFIG.categoryColors.default;
+    }
+
+    /** Membuat custom icon marker bulat dengan simbol '+' */
+    function createFacilityIcon(categoryName) {
+      const color = getCategoryColor(categoryName);
+      return L.divIcon({
+        className: 'custom-div-icon',
+        html: `<div class="custom-marker-pin" style="background:${color};">+</div>`,
+        iconSize: [24, 24],
+        iconAnchor: [12, 12],
+        popupAnchor: [0, -14]
+      });
+    }
+
+    /** Menghitung jarak garis lurus (km) antara dua koordinat menggunakan rumus Haversine */
+    function haversineDistanceKm(lat1, lng1, lat2, lng2) {
+      const R = 6371; // Radius bumi dalam km
+      const toRad = deg => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    /** Menampilkan banner peringatan / error yang jelas kepada pengguna */
+    function showAlert(title, htmlMessage, type = 'error') {
+      const banner = document.getElementById('alertBanner');
+      const titleEl = document.getElementById('alertTitle');
+      const msgEl = document.getElementById('alertMessage');
+
+      banner.className = 'alert-banner visible' + (type === 'warning' ? ' warning' : '');
+      titleEl.textContent = title;
+      msgEl.innerHTML = htmlMessage;
+    }
+
+    function hideAlert() {
+      document.getElementById('alertBanner').classList.remove('visible');
+    }
+
+    /* =========================================================================
+       BAGIAN E: MEMUAT DATA GEOJSON LOKAL (HOSPITALS & BUFFER)
+       ========================================================================= */
+    async function loadGeoJSONData() {
+      // Deteksi dini jika index.html dibuka langsung lewat file:// (tanpa Live Server)
+      if (window.location.protocol === 'file:') {
+        showAlert(
+          'Jalankan MediSpot Menggunakan Local Web Server',
+          `Browser memblokir pemuatan file GeoJSON lokal (<code>${MEDISPOT_CONFIG.hospitalsUrl}</code>) saat dibuka langsung melalui <code>file://</code> (kebijakan CORS).<br/><br/>
+          <strong>Cara menjalankan:</strong><br/>
+          1. Di VS Code, instal ekstensi <strong>Live Server</strong>, lalu klik kanan <code>index.html</code> &rarr; <strong>Open with Live Server</strong>.<br/>
+          2. Atau jalankan di terminal: <code>python -m http.server 8000</code> lalu buka <code>http://localhost:8000</code>.`,
+          'warning'
+        );
+      }
+
+      // 1. Muat Layer Titik Fasilitas Kesehatan (WAJIB)
+      try {
+        const res = await fetch(MEDISPOT_CONFIG.hospitalsUrl, { cache: 'no-store' });
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText})`);
+        }
+        const geojson = await res.json();
+
+        if (!geojson || geojson.type !== 'FeatureCollection' || !Array.isArray(geojson.features)) {
+          throw new Error('Format file bukan GeoJSON FeatureCollection yang valid.');
+        }
+
+        // Normalisasi setiap fitur titik
+        state.allHospitals = geojson.features
+          .filter(f => f && f.geometry && Array.isArray(f.geometry.coordinates))
+          .map((feature, idx) => {
+            const props = feature.properties || {};
+            // Mendukung Point maupun MultiPoint (ambil titik pertama)
+            const coords = feature.geometry.type === 'MultiPoint'
+              ? feature.geometry.coordinates[0]
+              : feature.geometry.coordinates;
+
+            const lng = Number(coords[0]);
+            const lat = Number(coords[1]);
+
+            return {
+              _idx: idx,
+              lat,
+              lng,
+              name: getProp(props, MEDISPOT_CONFIG.fields.name, MEDISPOT_CONFIG.fallbacks.name),
+              category: getProp(props, MEDISPOT_CONFIG.fields.category, MEDISPOT_CONFIG.fallbacks.category),
+              kelas: getProp(props, MEDISPOT_CONFIG.fields.kelas, MEDISPOT_CONFIG.fallbacks.kelas),
+              province: getProp(props, MEDISPOT_CONFIG.fields.province, MEDISPOT_CONFIG.fallbacks.province),
+              city: getProp(props, MEDISPOT_CONFIG.fields.city, MEDISPOT_CONFIG.fallbacks.city),
+              address: getProp(props, MEDISPOT_CONFIG.fields.address, MEDISPOT_CONFIG.fallbacks.address),
+              ownership: getProp(props, MEDISPOT_CONFIG.fields.ownership, MEDISPOT_CONFIG.fallbacks.ownership),
+              phone: getProp(props, MEDISPOT_CONFIG.fields.phone, MEDISPOT_CONFIG.fallbacks.phone),
+              rawProps: props
+            };
+          })
+          .filter(item => Number.isFinite(item.lat) && Number.isFinite(item.lng));
+
+        if (state.allHospitals.length === 0) {
+          showAlert(
+            'Data Titik Kosong',
+            `File <code>${MEDISPOT_CONFIG.hospitalsUrl}</code> berhasil dibaca, tetapi tidak ditemukan fitur titik (Point) dengan koordinat valid. Pastikan CRS saat ekspor QGIS adalah <code>EPSG:4326 (WGS 84)</code>.`,
+            'warning'
+          );
+        } else {
+          document.getElementById('pointsLayerDesc').textContent =
+            `${state.allHospitals.length} titik (${MEDISPOT_CONFIG.hospitalsUrl})`;
+          populateFilterOptions();
+          renderLegend();
+          applyFilters(true);
+        }
+      } catch (err) {
+        console.error('Gagal memuat hospitals.geojson:', err);
+        document.getElementById('facilityList').innerHTML =
+          `<div class="empty-state">Gagal memuat <code>${escapeHtml(MEDISPOT_CONFIG.hospitalsUrl)}</code>.</div>`;
+        showAlert(
+          'Gagal Memuat Data Fasilitas Kesehatan',
+          `Tidak dapat membaca <code>${escapeHtml(MEDISPOT_CONFIG.hospitalsUrl)}</code>.<br/>
+          <strong>Detail:</strong> ${escapeHtml(err.message)}<br/>
+          Pastikan file sudah ada di folder <code>data/</code> dan halaman dibuka melalui <strong>Live Server</strong> atau server HTTP lokal.`,
+          'error'
+        );
+      }
+
+      // 2. Muat Layer Buffer Radius Jangkauan (OPSIONAL)
+      try {
+        const resBuf = await fetch(MEDISPOT_CONFIG.bufferUrl, { cache: 'no-store' });
+        if (!resBuf.ok) {
+          throw new Error(`HTTP ${resBuf.status}`);
+        }
+        const bufGeojson = await resBuf.json();
+        if (bufGeojson && bufGeojson.type === 'FeatureCollection' && Array.isArray(bufGeojson.features)) {
+          state.allBuffers = bufGeojson;
+          state.hasBufferData = true;
+          document.getElementById('bufferLayerDesc').textContent =
+            `${bufGeojson.features.length} poligon (${MEDISPOT_CONFIG.bufferUrl})`;
+          renderBufferLayer();
+        } else {
+          throw new Error('Format GeoJSON buffer tidak valid.');
+        }
+      } catch (err) {
+        console.info('Layer buffer opsional tidak dimuat:', err.message);
+        state.hasBufferData = false;
+        const toggleBuffer = document.getElementById('toggleBuffer');
+        toggleBuffer.checked = false;
+        toggleBuffer.disabled = true;
+        document.getElementById('bufferToggleItem').classList.add('disabled');
+        document.getElementById('bufferLayerDesc').textContent =
+          'Belum tersedia (opsional — tambahkan data/buffer_5km.geojson)';
+      }
+    }
+
+    /* =========================================================================
+       BAGIAN F: PENGISIAN DROPDOWN FILTER & LEGENDA DINAMIS
+       ========================================================================= */
+    function populateFilterOptions() {
+      const provinceSelect = document.getElementById('filterProvince');
+      const categorySelect = document.getElementById('filterCategory');
+
+      const uniqueProvinces = [...new Set(state.allHospitals.map(h => h.province))].sort((a, b) =>
+        a.localeCompare(b, 'id')
+      );
+      const uniqueCategories = [...new Set(state.allHospitals.map(h => h.category))].sort((a, b) =>
+        a.localeCompare(b, 'id')
+      );
+
+      provinceSelect.innerHTML = '<option value="ALL">Semua Wilayah</option>';
+      uniqueProvinces.forEach(prov => {
+        const opt = document.createElement('option');
+        opt.value = prov;
+        opt.textContent = prov;
+        provinceSelect.appendChild(opt);
+      });
+
+      categorySelect.innerHTML = '<option value="ALL">Semua Kategori</option>';
+      uniqueCategories.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        categorySelect.appendChild(opt);
+      });
+    }
+
+    function renderLegend() {
+      const legendContainer = document.getElementById('legendItems');
+      const uniqueCategories = [...new Set(state.allHospitals.map(h => h.category))].sort((a, b) =>
+        a.localeCompare(b, 'id')
+      );
+
+      legendContainer.innerHTML = uniqueCategories
+        .map(cat => {
+          const color = getCategoryColor(cat);
+          return `
+            <div class="legend-item">
+              <span class="legend-dot" style="background:${color};"></span>
+              <span>${escapeHtml(cat)}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /* =========================================================================
+       BAGIAN G: FILTERING, PENCARIAN, RENDER MARKER, BUFFER & STATISTIK
+       ========================================================================= */
+    function applyFilters(shouldFitBounds = false) {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const selectedProv = document.getElementById('filterProvince').value;
+      const selectedCat = document.getElementById('filterCategory').value;
+
+      // Toggle tombol clear pada search input
+      document.getElementById('btnClearSearch').classList.toggle('visible', query.length > 0);
+
+      // Filter array fasilitas
+      state.filteredHospitals = state.allHospitals.filter(item => {
+        const matchProv = selectedProv === 'ALL' || item.province === selectedProv;
+        const matchCat = selectedCat === 'ALL' || item.category === selectedCat;
+        const matchQuery =
+          query === '' ||
+          item.name.toLowerCase().includes(query) ||
+          item.city.toLowerCase().includes(query) ||
+          item.province.toLowerCase().includes(query) ||
+          item.address.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query);
+
+        return matchProv && matchCat && matchQuery;
+      });
+
+      renderHospitalMarkers();
+      renderBufferLayer();
+      updateStatistics();
+      renderFacilityList();
+
+      if (shouldFitBounds && state.filteredHospitals.length > 0) {
+        fitMapToVisibleMarkers();
+      }
+    }
+
+    /** Membuat konten HTML Popup Detail untuk titik fasilitas kesehatan */
+    function buildHospitalPopupHtml(item) {
+      const gmapsUrl = `https://www.google.com/maps/search/?api=1&query=${item.lat},${item.lng}`;
+      const coordText = `${item.lat.toFixed(5)}, ${item.lng.toFixed(5)}`;
+
+      return `
+        <div class="popup-card">
+          <div class="popup-header">
+            <div class="popup-title">${escapeHtml(item.name)}</div>
+            <div class="popup-badges">
+              <span class="popup-badge">${escapeHtml(item.category)}</span>
+              ${item.kelas !== '-' ? `<span class="popup-badge">${escapeHtml(item.kelas)}</span>` : ''}
+            </div>
+          </div>
+          <div class="popup-body">
+            <div class="popup-row">
+              <strong>Wilayah</strong>
+              <span>${escapeHtml(item.city !== '-' ? `${item.city}, ${item.province}` : item.province)}</span>
+            </div>
+            <div class="popup-row">
+              <strong>Alamat</strong>
+              <span>${escapeHtml(item.address)}</span>
+            </div>
+            ${item.ownership !== '-' ? `
+              <div class="popup-row">
+                <strong>Pengelola</strong>
+                <span>${escapeHtml(item.ownership)}</span>
+              </div>` : ''}
+            ${item.phone !== '-' ? `
+              <div class="popup-row">
+                <strong>Telepon</strong>
+                <span>${escapeHtml(item.phone)}</span>
+              </div>` : ''}
+            <div class="popup-row">
+              <strong>Koordinat</strong>
+              <span><code>${coordText}</code></span>
+            </div>
+            <div class="popup-actions">
+              <button class="popup-btn" onclick="zoomToCoordinate(${item.lat}, ${item.lng})">
+                Zoom Dekat
+              </button>
+              <a class="popup-btn popup-btn-primary" href="${gmapsUrl}" target="_blank" rel="noopener noreferrer">
+                Google Maps &nearr;
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function zoomToCoordinate(lat, lng) {
+      map.flyTo([lat, lng], 15, { duration: 0.7 });
+    }
+
+    /** Render ulang marker ke layer cluster & layer non-cluster */
+    function renderHospitalMarkers() {
+      clusterLayerGroup.clearLayers();
+      plainPointsLayerGroup.clearLayers();
+      state.markerMap.clear();
+
+      const useCluster = document.getElementById('toggleCluster').checked;
+      const targetGroup = useCluster ? clusterLayerGroup : plainPointsLayerGroup;
+
+      state.filteredHospitals.forEach(item => {
+        const marker = L.marker([item.lat, item.lng], {
+          icon: createFacilityIcon(item.category)
+        });
+
+        marker.bindPopup(buildHospitalPopupHtml(item), { maxWidth: 300 });
+        marker.bindTooltip(escapeHtml(item.name), { direction: 'top', offset: [0, -10] });
+
+        targetGroup.addLayer(marker);
+        state.markerMap.set(item._idx, marker);
+      });
+
+      syncPointLayerVisibility();
+    }
+
+    /** Sinkronkan visibilitas layer titik & mode clustering */
+    function syncPointLayerVisibility() {
+      const showPoints = document.getElementById('togglePoints').checked;
+      const useCluster = document.getElementById('toggleCluster').checked;
+
+      if (map.hasLayer(clusterLayerGroup)) map.removeLayer(clusterLayerGroup);
+      if (map.hasLayer(plainPointsLayerGroup)) map.removeLayer(plainPointsLayerGroup);
+
+      if (showPoints) {
+        map.addLayer(useCluster ? clusterLayerGroup : plainPointsLayerGroup);
+      }
+    }
+
+    /** Render layer buffer 5 km (terfilter otomatis jika properti cocok) */
+    function renderBufferLayer() {
+      bufferLayerGroup.clearLayers();
+      if (!state.hasBufferData || !state.allBuffers) return;
+
+      const showBuffer = document.getElementById('toggleBuffer').checked;
+      if (!showBuffer) return;
+
+      const selectedProv = document.getElementById('filterProvince').value;
+      const selectedCat = document.getElementById('filterCategory').value;
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+
+      // Kumpulan nama fasilitas yang sedang tampil untuk mencocokkan buffer
+      const visibleNames = new Set(state.filteredHospitals.map(h => h.name.toLowerCase()));
+      const isFiltering = selectedProv !== 'ALL' || selectedCat !== 'ALL' || query !== '';
+
+      const geoJsonLayer = L.geoJSON(state.allBuffers, {
+        filter: feature => {
+          if (!isFiltering) return true;
+          const props = feature.properties || {};
+          const bufName = getProp(props, MEDISPOT_CONFIG.fields.name, '');
+          const bufProv = getProp(props, MEDISPOT_CONFIG.fields.province, '');
+          // Jika buffer tidak punya atribut nama/provinsi (misal hasil Dissolve QGIS), tetap tampilkan
+          if (!bufName && !bufProv) return true;
+          if (bufName && visibleNames.has(bufName.toLowerCase())) return true;
+          if (!bufName && selectedProv !== 'ALL' && bufProv === selectedProv) return true;
+          return false;
+        },
+        style: () => ({
+          color: '#0d9488',
+          weight: 1.5,
+          dashArray: '5, 5',
+          fillColor: '#14b8a6',
+          fillOpacity: 0.16
+        }),
+        onEachFeature: (feature, layer) => {
+          const props = feature.properties || {};
+          const name = getProp(props, MEDISPOT_CONFIG.fields.name, 'Area Jangkauan Fasilitas Kesehatan');
+          const radius = props.radius_km || props.RADIUS || MEDISPOT_CONFIG.coverageRadiusKm;
+          const ket = props.keterangan || props.KETERANGAN || `Zona jangkauan layanan radius ${radius} km`;
+
+          layer.bindPopup(`
+            <div class="popup-card">
+              <div class="popup-header" style="background: linear-gradient(135deg, #0369a1, #0284c7);">
+                <div class="popup-title">Zona Jangkauan (${escapeHtml(radius)} km)</div>
+                <div class="popup-badges">
+                  <span class="popup-badge">Layer Buffer</span>
+                </div>
+              </div>
+              <div class="popup-body">
+                <div class="popup-row">
+                  <strong>Pusat</strong>
+                  <span>${escapeHtml(name)}</span>
+                </div>
+                <div class="popup-row">
+                  <strong>Info</strong>
+                  <span>${escapeHtml(ket)}</span>
+                </div>
+              </div>
+            </div>
+          `);
+        }
+      });
+
+      bufferLayerGroup.addLayer(geoJsonLayer);
+      // Pastikan poligon buffer selalu berada di belakang titik marker
+      geoJsonLayer.bringToBack();
+    }
+
+    /** Perbarui panel statistik ringkas di sidebar */
+    function updateStatistics() {
+      const visible = state.filteredHospitals;
+      const total = state.allHospitals.length;
+
+      document.getElementById('statVisibleCount').textContent = visible.length;
+      document.getElementById('statTotalSubtitle').textContent = `dari ${total} fasilitas`;
+
+      const uniqueRegions = new Set(visible.map(h => h.province));
+      document.getElementById('statRegionCount').textContent = uniqueRegions.size;
+
+      const isFiltered = visible.length !== total;
+      document.getElementById('statFilterBadge').textContent = isFiltered ? 'Terfilter' : 'Semua Data';
+
+      // Breakdown per kategori
+      const counts = {};
+      visible.forEach(item => {
+        counts[item.category] = (counts[item.category] || 0) + 1;
+      });
+
+      const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+      const barsContainer = document.getElementById('categoryBars');
+
+      if (entries.length === 0) {
+        barsContainer.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted);">Tidak ada data sesuai filter.</div>';
+        return;
+      }
+
+      barsContainer.innerHTML = entries
+        .map(([cat, count]) => {
+          const pct = Math.round((count / visible.length) * 100);
+          const color = getCategoryColor(cat);
+          return `
+            <div class="cat-bar-item">
+              <div class="cat-bar-header">
+                <span>${escapeHtml(cat)}</span>
+                <span><strong>${count}</strong> (${pct}%)</span>
+              </div>
+              <div class="cat-bar-track">
+                <div class="cat-bar-fill" style="width:${pct}%; background:${color};"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    /** Render daftar fasilitas di sidebar (klik untuk terbang ke lokasi) */
+    function renderFacilityList() {
+      const listEl = document.getElementById('facilityList');
+      const countLabel = document.getElementById('listCountLabel');
+      const items = state.filteredHospitals;
+
+      countLabel.textContent = `${items.length} item`;
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div class="empty-state">Tidak ditemukan fasilitas kesehatan yang cocok dengan pencarian/filter.</div>';
+        return;
+      }
+
+      // Batasi render DOM maksimal 100 item pertama agar tetap sangat cepat untuk dataset besar
+      const maxRender = 100;
+      const slice = items.slice(0, maxRender);
+
+      listEl.innerHTML = slice
+        .map(item => {
+          const color = getCategoryColor(item.category);
+          const regionText = item.city !== '-' ? `${item.city}, ${item.province}` : item.province;
+          return `
+            <div class="facility-item" data-idx="${item._idx}">
+              <div class="facility-item-name">${escapeHtml(item.name)}</div>
+              <div class="facility-item-meta">
+                <span>${escapeHtml(regionText)}</span>
+                <span class="pill-cat">
+                  <span class="dot-cat" style="background:${color};"></span>
+                  ${escapeHtml(item.category)}
+                </span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      if (items.length > maxRender) {
+        listEl.innerHTML += `<div class="empty-state">Menampilkan ${maxRender} dari ${items.length} fasilitas. Gunakan pencarian/filter untuk mempersempit hasil.</div>`;
+      }
+
+      // Event klik pada item daftar -> zoom ke marker & buka popup
+      listEl.querySelectorAll('.facility-item').forEach(el => {
+        el.addEventListener('click', () => {
+          const idx = Number(el.dataset.idx);
+          focusFacilityByIdx(idx);
+        });
+      });
+    }
+
+    /** Terbang ke marker tertentu dan buka popup-nya (termasuk jika ada di dalam cluster) */
+    function focusFacilityByIdx(idx) {
+      const item = state.allHospitals.find(h => h._idx === idx);
+      const marker = state.markerMap.get(idx);
+      if (!item || !marker) return;
+
+      // Pastikan layer titik aktif
+      const togglePoints = document.getElementById('togglePoints');
+      if (!togglePoints.checked) {
+        togglePoints.checked = true;
+        syncPointLayerVisibility();
+      }
+
+      const useCluster = document.getElementById('toggleCluster').checked;
+      if (useCluster && clusterLayerGroup.hasLayer(marker)) {
+        clusterLayerGroup.zoomToShowLayer(marker, () => {
+          marker.openPopup();
+        });
+      } else {
+        map.flyTo([item.lat, item.lng], 15, { duration: 0.7 });
+        setTimeout(() => marker.openPopup(), 450);
+      }
+
+      // Tutup sidebar otomatis di layar mobile agar peta terlihat jelas
+      if (window.innerWidth <= 768) {
+        toggleSidebar(false);
+      }
+    }
+
+    /** Menyesuaikan batas zoom peta agar mencakup seluruh titik yang tampil */
+    function fitMapToVisibleMarkers() {
+      if (state.filteredHospitals.length === 0) return;
+      const latLngs = state.filteredHospitals.map(h => [h.lat, h.lng]);
+      const bounds = L.latLngBounds(latLngs);
+      map.fitBounds(bounds, { padding: [45, 45], maxZoom: 14 });
+    }
+
+    /* =========================================================================
+       BAGIAN H: FITUR KREATIF — ANALISIS FASKES TERDEKAT (KLIK PETA)
+       ========================================================================= */
+    function setNearestMode(active) {
+      state.nearestMode = active;
+      const btn = document.getElementById('btnNearestMode');
+      const resultBox = document.getElementById('analysisResult');
+
+      btn.classList.toggle('active', active);
+      btn.innerHTML = active
+        ? '&#10006; Nonaktifkan Mode Cek Jarak'
+        : '&#128205; Cek Faskes Terdekat (Klik Peta)';
+
+      map.getContainer().style.cursor = active ? 'crosshair' : '';
+
+      if (active) {
+        resultBox.classList.add('visible');
+        resultBox.innerHTML = 'Klik di sembarang titik pada peta untuk menghitung jarak ke fasilitas kesehatan terdekat.';
+      } else {
+        state.analysisLayer.clearLayers();
+        resultBox.classList.remove('visible');
+      }
+    }
+
+    map.on('click', e => {
+      if (!state.nearestMode) return;
+      const pool = state.filteredHospitals.length > 0 ? state.filteredHospitals : state.allHospitals;
+      if (pool.length === 0) return;
+
+      const { lat, lng } = e.latlng;
+      let nearest = null;
+      let minDist = Infinity;
+
+      pool.forEach(item => {
+        const d = haversineDistanceKm(lat, lng, item.lat, item.lng);
+        if (d < minDist) {
+          minDist = d;
+          nearest = item;
+        }
+      });
+
+      if (!nearest) return;
+
+      state.analysisLayer.clearLayers();
+
+      // Titik klik pengguna
+      const userPin = L.circleMarker([lat, lng], {
+        radius: 7,
+        color: '#1d4ed8',
+        weight: 2.5,
+        fillColor: '#60a5fa',
+        fillOpacity: 0.9
+      }).bindTooltip('Titik Uji Anda', { permanent: false });
+
+      // Garis jarak ke faskes terdekat
+      const inCoverage = minDist <= MEDISPOT_CONFIG.coverageRadiusKm;
+      const line = L.polyline(
+        [[lat, lng], [nearest.lat, nearest.lng]],
+        {
+          color: inCoverage ? '#059669' : '#e11d48',
+          weight: 2.5,
+          dashArray: '6, 6'
+        }
+      );
+
+      state.analysisLayer.addLayer(line);
+      state.analysisLayer.addLayer(userPin);
+
+      const resultBox = document.getElementById('analysisResult');
+      resultBox.classList.add('visible');
+      resultBox.innerHTML = `
+        <span class="badge-coverage ${inCoverage ? 'badge-in' : 'badge-out'}">
+          ${inCoverage ? `Dalam Jangkauan (&le; ${MEDISPOT_CONFIG.coverageRadiusKm} km)` : `Di Luar Jangkauan (&gt; ${MEDISPOT_CONFIG.coverageRadiusKm} km)`}
+        </span><br/>
+        <strong>Terdekat:</strong> ${escapeHtml(nearest.name)}<br/>
+        <strong>Jarak Garis Lurus:</strong> ${minDist.toFixed(2)} km<br/>
+        <strong>Kategori:</strong> ${escapeHtml(nearest.category)}
+      `;
+    });
+
+    /* =========================================================================
+       BAGIAN I: EVENT LISTENER UI
+       ========================================================================= */
+    function toggleSidebar(open) {
+      const sidebar = document.getElementById('sidebar');
+      const openBtn = document.getElementById('btnOpenSidebar');
+      sidebar.classList.toggle('collapsed', !open);
+      openBtn.classList.toggle('visible', !open);
+      // Beritahu Leaflet untuk menyesuaikan ukuran kanvas setelah animasi sidebar
+      setTimeout(() => map.invalidateSize(), 300);
+    }
+
+    document.getElementById('btnCloseSidebar').addEventListener('click', () => toggleSidebar(false));
+    document.getElementById('btnOpenSidebar').addEventListener('click', () => toggleSidebar(true));
+    document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
+
+    // Pencarian & Filter
+    document.getElementById('searchInput').addEventListener('input', () => applyFilters(false));
+    document.getElementById('btnClearSearch').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      applyFilters(false);
+    });
+    document.getElementById('filterProvince').addEventListener('change', () => applyFilters(true));
+    document.getElementById('filterCategory').addEventListener('change', () => applyFilters(true));
+
+    // Reset Filter & Fit Bounds
+    document.getElementById('btnResetFilter').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('filterProvince').value = 'ALL';
+      document.getElementById('filterCategory').value = 'ALL';
+      if (state.nearestMode) setNearestMode(false);
+      applyFilters(true);
+    });
+
+    document.getElementById('btnFitBounds').addEventListener('click', fitMapToVisibleMarkers);
+
+    // Toggle Layer
+    document.getElementById('togglePoints').addEventListener('change', syncPointLayerVisibility);
+    document.getElementById('toggleBuffer').addEventListener('change', renderBufferLayer);
+    document.getElementById('toggleCluster').addEventListener('change', renderHospitalMarkers);
+
+    // Mode Analisis Jangkauan
+    document.getElementById('btnNearestMode').addEventListener('click', () => {
+      setNearestMode(!state.nearestMode);
+    });
+
+    /* =========================================================================
+       BAGIAN J: MULAI APLIKASI
+       ========================================================================= */
+    loadGeoJSONData();
+  </script>
+</body>
+</html>
