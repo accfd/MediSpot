@@ -1630,7 +1630,7 @@
       return 'Kelas Lainnya';
     }
 
-    /** Menerjemahkan kode kolom Type (Kemenkes) di dataset HDX agar terbaca jelas di popup */
+    /** Menerjemahkan kode kolom Type (Kemenkes) sesuai verifikasi data HDX */
     function formatHospitalType(rawType) {
       const clean = (rawType || '').trim();
       const t = clean.toUpperCase();
@@ -1639,17 +1639,19 @@
         'A': 'RS Umum',
         'RSU': 'RS Umum',
         'UMUM': 'RS Umum',
-        'O': 'RS Ibu & Anak',
-        'B': 'RS Khusus',
-        'C': 'RS Jiwa',
-        'D': 'RS Khusus',
-        'G': 'RS Khusus',
-        'K': 'RS Khusus',
-        'M': 'RS Mata',
-        'T': 'RS Khusus',
-        'F': 'RS Khusus',
-        'J': 'RS Jantung',
-        'P': 'RS Paru'
+        'SWASTA': 'RS Swasta',
+        'B': 'RS Jiwa (RSJ)',
+        'C': 'RS Bersalin (RSB)',
+        'D': 'RS Mata',
+        'F': 'RS Paru',
+        'G': 'RS Kusta',
+        'I': 'RS Ortopedi',
+        'J': 'RS Penyakit Dalam',
+        'K': 'RS Khusus Bedah',
+        'M': 'RS Khusus THT',
+        'O': 'RS Ibu & Anak (RSIA)',
+        'P': 'RS Khusus Anak',
+        'T': 'RS Gigi & Mulut (RSGM)'
       };
       return mapType[t] ? `${mapType[t]} (Kode: ${clean})` : `Tipe ${clean}`;
     }
