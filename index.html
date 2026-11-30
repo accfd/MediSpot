@@ -39,23 +39,25 @@
        1. VARIABEL TEMA & RESET DASAR
        ========================================================================= */
     :root {
-      --primary: #0d9488;        /* Teal Kesehatan */
+      --primary: #0d9488;        /* Aksen Utama Teal */
       --primary-dark: #0f766e;
-      --primary-soft: #ccfbf1;
-      --accent: #2563eb;         /* Biru Aksen */
-      --danger: #e11d48;         /* Merah Peringatan */
-      --warning: #d97706;        /* Amber */
-      --success: #059669;        /* Hijau */
-      --bg-app: #f1f5f9;
+      --primary-soft: #f0fdfa;
+      --accent: #18181b;
+      --danger: #e11d48;
+      --warning: #d97706;
+      --success: #059669;
+      --bg-app: #f4f4f5;
       --bg-panel: #ffffff;
-      --border: #e2e8f0;
-      --text-main: #0f172a;
-      --text-muted: #64748b;
-      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.12);
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --sidebar-width: 370px;
+      --bg-subtle: #fafafa;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text-main: #09090b;
+      --text-muted: #71717a;
+      --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.05);
+      --shadow-md: 0 6px 20px rgba(9, 9, 11, 0.08);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --sidebar-width: 372px;
     }
 
     * {
@@ -102,9 +104,10 @@
     }
 
     .sidebar-header {
-      padding: 18px 20px 14px;
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 60%, #14b8a6 100%);
-      color: #ffffff;
+      padding: 15px 18px;
+      background: #ffffff;
+      color: var(--text-main);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -115,63 +118,70 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 11px;
+      gap: 10px;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 20px;
-      font-weight: 700;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.02rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
       line-height: 1.2;
+      color: var(--text-main);
     }
 
     .brand-subtitle {
       font-size: 0.72rem;
-      opacity: 0.9;
+      color: var(--text-muted);
       margin-top: 2px;
     }
 
     .btn-icon-header {
-      background: rgba(255, 255, 255, 0.16);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
       width: 32px;
       height: 32px;
       border-radius: 8px;
       cursor: pointer;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
-      transition: background 0.15s;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
     }
 
     .btn-icon-header:hover {
-      background: rgba(255, 255, 255, 0.28);
+      background: var(--bg-app);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .ui-icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
     }
 
     /* Konten Sidebar yang bisa di-scroll */
     .sidebar-body {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 18px 22px;
+      padding: 14px 16px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
+      background: var(--bg-subtle);
     }
 
     .sidebar-body::-webkit-scrollbar {
@@ -179,22 +189,23 @@
     }
 
     .sidebar-body::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
+      background: #d4d4d8;
       border-radius: 99px;
     }
 
     .section-card {
-      background: #f8fafc;
+      background: #ffffff;
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
       padding: 13px 14px;
+      box-shadow: var(--shadow-sm);
     }
 
     .section-title {
-      font-size: 0.75rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
       margin-bottom: 10px;
       display: flex;
@@ -331,19 +342,20 @@
 
     .btn-analysis {
       width: 100%;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1d4ed8;
+      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
       padding: 9px 12px;
     }
 
     .btn-analysis:hover {
-      background: #dbeafe;
+      background: var(--bg-app);
+      border-color: #a1a1aa;
     }
 
     .btn-analysis.active {
-      background: #1d4ed8;
-      border-color: #1e40af;
+      background: #18181b;
+      border-color: #18181b;
       color: #ffffff;
     }
 
@@ -1123,20 +1135,32 @@
 
         <div class="onboarding-features">
           <div class="feature-tile">
-            <div class="feature-tile-title">&#128269; Pencarian &amp; Filter Wilayah</div>
-            <div class="feature-tile-desc">Cari nama RS/kota serta filter berdasarkan provinsi dan kelas rumah sakit secara instan.</div>
+            <div class="feature-tile-title" style="display:flex;align-items:center;gap:6px;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              Pencarian &amp; Filter Data
+            </div>
+            <div class="feature-tile-desc">Cari nama rumah sakit atau kabupaten/kota, serta saring berdasarkan provinsi dan kelas RS.</div>
           </div>
           <div class="feature-tile">
-            <div class="feature-tile-title">&#127758; Buffer 5 km &amp; Heatmap</div>
-            <div class="feature-tile-desc">Nyalakan zona jangkauan 5 km hasil QGIS, clustering titik, maupun heatmap kepadatan RS.</div>
+            <div class="feature-tile-title" style="display:flex;align-items:center;gap:6px;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              Zona Buffer 5 km &amp; Heatmap
+            </div>
+            <div class="feature-tile-desc">Aktifkan poligon jangkauan 5 km hasil QGIS, pengelompokan titik, atau peta kepadatan RS.</div>
           </div>
           <div class="feature-tile">
-            <div class="feature-tile-title">&#128225; GPS &amp; Cek RS Terdekat</div>
-            <div class="feature-tile-desc">Deteksi lokasi GPS Anda atau klik peta untuk mengukur jarak ke RS terdekat dan rute Google Maps.</div>
+            <div class="feature-tile-title" style="display:flex;align-items:center;gap:6px;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+              GPS &amp; Ukur Jarak Terdekat
+            </div>
+            <div class="feature-tile-desc">Deteksi lokasi perangkat (GPS) atau pilih titik di peta untuk mencari RS terdekat dan rute Google Maps.</div>
           </div>
           <div class="feature-tile">
-            <div class="feature-tile-title">&#128202; Statistik Ringkas Live</div>
-            <div class="feature-tile-desc">Pantau jumlah RS dan proporsi kelas secara otomatis mengikuti filter yang aktif.</div>
+            <div class="feature-tile-title" style="display:flex;align-items:center;gap:6px;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+              Statistik Ringkas Dinamis
+            </div>
+            <div class="feature-tile-desc">Jumlah rumah sakit, provinsi tercakup, dan proporsi kelas diperbarui otomatis sesuai filter.</div>
           </div>
         </div>
 
@@ -1174,11 +1198,11 @@
           </div>
         </div>
         <div style="display: flex; gap: 6px;">
-          <button id="btnShowOnboarding" class="btn-icon-header" title="Tentang MediSpot &amp; Panduan" aria-label="Tentang MediSpot">
-            ?
+          <button id="btnShowOnboarding" class="btn-icon-header" title="Tentang MediSpot" aria-label="Tentang MediSpot">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </button>
-          <button id="btnCloseSidebar" class="btn-icon-header" title="Sembunyikan Sidebar" aria-label="Sembunyikan Sidebar">
-            &#10094;
+          <button id="btnCloseSidebar" class="btn-icon-header" title="Sembunyikan Panel" aria-label="Sembunyikan Panel">
+            <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
           </button>
         </div>
       </header>
@@ -1191,37 +1215,41 @@
           </div>
 
           <div class="search-box">
-            <span class="search-icon">&#128269;</span>
+            <span class="search-icon" style="display:flex;align-items:center;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </span>
             <input
               type="text"
               id="searchInput"
-              placeholder="Cari nama RS, kota, provinsi, alamat..."
+              placeholder="Cari nama rumah sakit, kota, atau provinsi..."
               autocomplete="off"
             />
-            <button id="btnClearSearch" class="btn-clear-search" title="Hapus pencarian">&times;</button>
+            <button id="btnClearSearch" class="btn-clear-search" title="Hapus pencarian" aria-label="Hapus pencarian">&times;</button>
           </div>
 
           <div class="filter-grid">
             <div class="form-group">
-              <label for="filterProvince">Provinsi / Wilayah</label>
+              <label for="filterProvince">Provinsi</label>
               <select id="filterProvince">
-                <option value="ALL">Semua Wilayah</option>
+                <option value="ALL">Semua Provinsi</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="filterCategory">Kategori Faskes</label>
+              <label for="filterCategory">Kelas Rumah Sakit</label>
               <select id="filterCategory">
-                <option value="ALL">Semua Kategori</option>
+                <option value="ALL">Semua Kelas</option>
               </select>
             </div>
           </div>
 
           <div class="action-row">
             <button id="btnResetFilter" class="btn btn-secondary" title="Kembalikan semua filter ke awal">
-              &#8634; Reset Filter
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Atur Ulang
             </button>
-            <button id="btnFitBounds" class="btn btn-primary" title="Sesuaikan zoom peta ke semua titik tampil">
-              &#127758; Fit Peta
+            <button id="btnFitBounds" class="btn btn-primary" title="Sesuaikan tampilan peta ke seluruh titik yang tampil">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+              Tampilkan Semua
             </button>
           </div>
         </section>
@@ -1230,17 +1258,17 @@
         <section class="section-card">
           <div class="section-title">
             <span>Statistik Ringkas</span>
-            <span id="statFilterBadge" style="font-weight: 500; text-transform: none; color: var(--primary-dark);">Semua Data</span>
+            <span id="statFilterBadge" style="font-weight: 600; text-transform: none; color: var(--primary-dark);">Semua Data</span>
           </div>
 
           <div class="stats-grid">
             <div class="stat-box">
               <div class="stat-value" id="statVisibleCount">0</div>
-              <div class="stat-sub" id="statTotalSubtitle">dari 0 fasilitas</div>
+              <div class="stat-sub" id="statTotalSubtitle">dari 0 rumah sakit</div>
             </div>
             <div class="stat-box">
               <div class="stat-value" id="statRegionCount">0</div>
-              <div class="stat-sub">wilayah tercakup</div>
+              <div class="stat-sub">provinsi tercakup</div>
             </div>
           </div>
 
@@ -1249,7 +1277,7 @@
           </div>
         </section>
 
-        <!-- 3. KONTROL LAYER & CLUSTERING -->
+        <!-- 3. KONTROL LAYER PETA -->
         <section class="section-card">
           <div class="section-title">
             <span>Kontrol Layer Peta</span>
@@ -1258,7 +1286,7 @@
           <div class="toggle-list">
             <label class="toggle-item" for="togglePoints">
               <div class="toggle-label">
-                <span class="toggle-title">Titik Fasilitas Kesehatan</span>
+                <span class="toggle-title">Titik Lokasi Rumah Sakit</span>
                 <span class="toggle-desc" id="pointsLayerDesc">data/hospitals.geojson</span>
               </div>
               <span class="switch">
@@ -1269,7 +1297,7 @@
 
             <label class="toggle-item" id="bufferToggleItem" for="toggleBuffer">
               <div class="toggle-label">
-                <span class="toggle-title">Radius Jangkauan (Buffer 5 km)</span>
+                <span class="toggle-title">Zona Jangkauan (Buffer 5 km)</span>
                 <span class="toggle-desc" id="bufferLayerDesc">Memuat layer buffer...</span>
               </div>
               <span class="switch">
@@ -1280,8 +1308,8 @@
 
             <label class="toggle-item" for="toggleCluster">
               <div class="toggle-label">
-                <span class="toggle-title">Mode Marker Clustering</span>
-                <span class="toggle-desc">Kelompokkan titik saat zoom jauh</span>
+                <span class="toggle-title">Pengelompokan Titik (Cluster)</span>
+                <span class="toggle-desc">Gabungkan titik berdekatan saat peta diperkecil</span>
               </div>
               <span class="switch">
                 <input type="checkbox" id="toggleCluster" checked />
@@ -1291,8 +1319,8 @@
 
             <label class="toggle-item" for="toggleHeatmap">
               <div class="toggle-label">
-                <span class="toggle-title">Heatmap Kepadatan (Hotspot)</span>
-                <span class="toggle-desc">Visualisasi konsentrasi sebaran RS</span>
+                <span class="toggle-title">Peta Kepadatan (Heatmap)</span>
+                <span class="toggle-desc">Tampilkan konsentrasi sebaran rumah sakit</span>
               </div>
               <span class="switch">
                 <input type="checkbox" id="toggleHeatmap" />
@@ -1302,35 +1330,37 @@
           </div>
         </section>
 
-        <!-- 4. FITUR KREATIF: ANALISIS JANGKAUAN & GPS -->
+        <!-- 4. UKUR JARAK & JANGKAUAN RS TERDEKAT -->
         <section class="section-card">
           <div class="section-title">
-            <span>Analisis Jangkauan &amp; GPS</span>
+            <span>Ukur Jarak ke RS Terdekat</span>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 7px;">
             <button id="btnLocateGPS" class="btn btn-primary" style="width: 100%;">
-              &#128225; Gunakan Lokasi Saya (GPS)
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+              Deteksi Lokasi Saya (GPS)
             </button>
             <button id="btnNearestMode" class="btn btn-analysis">
-              &#128205; Cek Faskes Terdekat (Klik Peta)
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Pilih Titik di Peta
             </button>
           </div>
 
           <div id="analysisResult" class="analysis-result">
-            <!-- Hasil jarak Haversine ke faskes terdekat tampil di sini -->
+            <!-- Hasil jarak Haversine ke RS terdekat tampil di sini -->
           </div>
         </section>
 
-        <!-- 5. DAFTAR FASILITAS TAMPIL -->
+        <!-- 5. DAFTAR RUMAH SAKIT -->
         <section class="section-card">
           <div class="section-title">
-            <span>Daftar Fasilitas</span>
-            <span id="listCountLabel" style="font-weight: 600; color: var(--text-main);">0 item</span>
+            <span>Daftar Rumah Sakit</span>
+            <span id="listCountLabel" style="font-weight: 600; color: var(--text-main);">0 data</span>
           </div>
 
           <div id="facilityList" class="facility-list">
-            <div class="empty-state">Memuat data fasilitas kesehatan...</div>
+            <div class="empty-state">Memuat data rumah sakit...</div>
           </div>
         </section>
       </div>
@@ -1340,8 +1370,9 @@
          AREA PETA INTERAKTIF LEAFLET
          ======================================================================= -->
     <main class="map-wrapper">
-      <button id="btnOpenSidebar" class="btn-open-sidebar" aria-label="Buka Sidebar">
-        &#9776; Panel MediSpot
+      <button id="btnOpenSidebar" class="btn-open-sidebar" aria-label="Buka Panel">
+        <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        Panel MediSpot
       </button>
 
       <!-- Banner Penanganan Error (CORS file:// atau GeoJSON tidak ditemukan) -->
@@ -1771,7 +1802,7 @@
         a.localeCompare(b, 'id')
       );
 
-      provinceSelect.innerHTML = '<option value="ALL">Semua Wilayah</option>';
+      provinceSelect.innerHTML = '<option value="ALL">Semua Provinsi</option>';
       uniqueProvinces.forEach(prov => {
         const opt = document.createElement('option');
         opt.value = prov;
@@ -1779,7 +1810,7 @@
         provinceSelect.appendChild(opt);
       });
 
-      categorySelect.innerHTML = '<option value="ALL">Semua Kategori</option>';
+      categorySelect.innerHTML = '<option value="ALL">Semua Kelas</option>';
       uniqueCategories.forEach(cat => {
         const opt = document.createElement('option');
         opt.value = cat;
@@ -2033,7 +2064,7 @@
       const total = state.allHospitals.length;
 
       document.getElementById('statVisibleCount').textContent = visible.length;
-      document.getElementById('statTotalSubtitle').textContent = `dari ${total} fasilitas`;
+      document.getElementById('statTotalSubtitle').textContent = `dari ${total} rumah sakit`;
 
       const uniqueRegions = new Set(visible.map(h => h.province));
       document.getElementById('statRegionCount').textContent = uniqueRegions.size;
@@ -2163,6 +2194,11 @@
     /* =========================================================================
        BAGIAN H: FITUR KREATIF — ANALISIS FASKES TERDEKAT (KLIK PETA)
        ========================================================================= */
+    const ICON_GPS = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>';
+    const ICON_PIN = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>';
+    const ICON_CLOSE = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    const ICON_LOADER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+
     function setNearestMode(active) {
       state.nearestMode = active;
       const btn = document.getElementById('btnNearestMode');
@@ -2170,14 +2206,14 @@
 
       btn.classList.toggle('active', active);
       btn.innerHTML = active
-        ? '&#10006; Nonaktifkan Mode Cek Jarak'
-        : '&#128205; Cek Faskes Terdekat (Klik Peta)';
+        ? `${ICON_CLOSE} Batalkan Mode Pilih Titik`
+        : `${ICON_PIN} Pilih Titik di Peta`;
 
       map.getContainer().style.cursor = active ? 'crosshair' : '';
 
       if (active) {
         resultBox.classList.add('visible');
-        resultBox.innerHTML = 'Klik di sembarang titik pada peta untuk menghitung jarak ke fasilitas kesehatan terdekat.';
+        resultBox.innerHTML = 'Klik sembarang lokasi pada peta untuk menghitung jarak lurus ke rumah sakit terdekat.';
       } else {
         state.analysisLayer.clearLayers();
         resultBox.classList.remove('visible');
@@ -2255,9 +2291,9 @@
           ${inCoverage ? `Dalam Jangkauan (&le; ${MEDISPOT_CONFIG.coverageRadiusKm} km)` : `Di Luar Jangkauan (&gt; ${MEDISPOT_CONFIG.coverageRadiusKm} km)`}
         </span><br/>
         <strong>Titik Asal:</strong> ${escapeHtml(labelText)}<br/>
-        <strong>RS Terdekat:</strong> ${escapeHtml(nearest.name)}<br/>
+        <strong>Rumah Sakit Terdekat:</strong> ${escapeHtml(nearest.name)}<br/>
         <strong>Jarak Garis Lurus:</strong> ${minDist.toFixed(2)} km<br/>
-        <strong>Kategori:</strong> ${escapeHtml(nearest.category)}<br/>
+        <strong>Kelas RS:</strong> ${escapeHtml(nearest.category)}<br/>
         <a href="${routeUrl}" target="_blank" rel="noopener noreferrer"
            style="display:inline-block; margin-top:6px; color:#0f766e; font-weight:600; text-decoration:none;">
           Buka Rute di Google Maps &nearr;
@@ -2277,14 +2313,14 @@
       }
 
       btn.disabled = true;
-      btn.innerHTML = '&#8987; Mendeteksi Lokasi GPS...';
+      btn.innerHTML = `${ICON_LOADER} Mendeteksi Lokasi GPS...`;
       resultBox.classList.add('visible');
-      resultBox.innerHTML = 'Meminta izin lokasi dari browser...';
+      resultBox.innerHTML = 'Meminta izin akses lokasi dari browser...';
 
       navigator.geolocation.getCurrentPosition(
         pos => {
           btn.disabled = false;
-          btn.innerHTML = '&#128225; Gunakan Lokasi Saya (GPS)';
+          btn.innerHTML = `${ICON_GPS} Deteksi Lokasi Saya (GPS)`;
           const { latitude, longitude, accuracy } = pos.coords;
           analyzeNearestFromPoint(
             latitude,
@@ -2295,9 +2331,9 @@
         },
         err => {
           btn.disabled = false;
-          btn.innerHTML = '&#128225; Gunakan Lokasi Saya (GPS)';
+          btn.innerHTML = `${ICON_GPS} Deteksi Lokasi Saya (GPS)`;
           let msg = 'Gagal mendapatkan lokasi GPS.';
-          if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin Location di browser lalu coba lagi.';
+          if (err.code === 1) msg = 'Izin lokasi ditolak. Aktifkan izin Location pada browser lalu coba lagi.';
           else if (err.code === 2) msg = 'Sinyal lokasi tidak tersedia saat ini.';
           else if (err.code === 3) msg = 'Waktu deteksi lokasi habis (timeout).';
           resultBox.classList.add('visible');
