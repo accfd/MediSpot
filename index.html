@@ -1275,6 +1275,13 @@
             </div>
           </div>
 
+          <div class="form-group" style="margin-bottom: 10px;">
+            <label for="filterType">Jenis Rumah Sakit</label>
+            <select id="filterType">
+              <option value="ALL">Semua Jenis Rumah Sakit</option>
+            </select>
+          </div>
+
           <div class="action-row">
             <button id="btnResetFilter" class="btn btn-secondary" title="Kembalikan semua filter ke awal">
               <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
@@ -1630,6 +1637,32 @@
       return 'Kelas Lainnya';
     }
 
+    /** Label singkat Jenis RS untuk dropdown filter (tanpa kode kurung) */
+    function normalizeHospitalType(rawType) {
+      const clean = (rawType || '').trim();
+      const t = clean.toUpperCase();
+      if (!clean || clean === '-') return 'RS Lainnya';
+      const mapType = {
+        'A': 'RS Umum',
+        'RSU': 'RS Umum',
+        'UMUM': 'RS Umum',
+        'SWASTA': 'RS Umum',
+        'B': 'RS Jiwa (RSJ)',
+        'C': 'RS Bersalin (RSB)',
+        'D': 'RS Mata',
+        'F': 'RS Paru',
+        'G': 'RS Kusta',
+        'I': 'RS Ortopedi',
+        'J': 'RS Penyakit Dalam',
+        'K': 'RS Khusus Bedah',
+        'M': 'RS Khusus THT',
+        'O': 'RS Ibu & Anak (RSIA)',
+        'P': 'RS Khusus Anak',
+        'T': 'RS Gigi & Mulut (RSGM)'
+      };
+      return mapType[t] || 'RS Lainnya';
+    }
+
     /** Menerjemahkan kode kolom Type (Kemenkes) sesuai verifikasi data HDX */
     function formatHospitalType(rawType) {
       const clean = (rawType || '').trim();
@@ -1758,6 +1791,7 @@
               lng,
               name: getProp(props, MEDISPOT_CONFIG.fields.name, MEDISPOT_CONFIG.fallbacks.name),
               category: normalizeCategory(getProp(props, MEDISPOT_CONFIG.fields.category, '')),
+              hospitalType: normalizeHospitalType(getProp(props, MEDISPOT_CONFIG.fields.kelas, '')),
               kelas: formatHospitalType(getProp(props, MEDISPOT_CONFIG.fields.kelas, '')),
               province: getProp(props, MEDISPOT_CONFIG.fields.province, MEDISPOT_CONFIG.fallbacks.province),
               city: getProp(props, MEDISPOT_CONFIG.fields.city, MEDISPOT_CONFIG.fallbacks.city),
@@ -1829,6 +1863,7 @@
     function populateFilterOptions() {
       const provinceSelect = document.getElementById('filterProvince');
       const categorySelect = document.getElementById('filterCategory');
+      const typeSelect = document.getElementById('filterType');
 
       const uniqueProvinces = [...new Set(state.allHospitals.map(h => h.province))].sort((a, b) =>
         a.localeCompare(b, 'id')
@@ -1836,6 +1871,11 @@
       const uniqueCategories = [...new Set(state.allHospitals.map(h => h.category))].sort((a, b) =>
         a.localeCompare(b, 'id')
       );
+      const typeCounts = {};
+      state.allHospitals.forEach(h => {
+        typeCounts[h.hospitalType] = (typeCounts[h.hospitalType] || 0) + 1;
+      });
+      const uniqueTypes = Object.keys(typeCounts).sort((a, b) => typeCounts[b] - typeCounts[a]);
 
       provinceSelect.innerHTML = '<option value="ALL">Semua Provinsi</option>';
       uniqueProvinces.forEach(prov => {
@@ -1851,6 +1891,14 @@
         opt.value = cat;
         opt.textContent = cat;
         categorySelect.appendChild(opt);
+      });
+
+      typeSelect.innerHTML = '<option value="ALL">Semua Jenis Rumah Sakit</option>';
+      uniqueTypes.forEach(t => {
+        const opt = document.createElement('option');
+        opt.value = t;
+        opt.textContent = `${t} (${typeCounts[t]})`;
+        typeSelect.appendChild(opt);
       });
     }
 
@@ -1880,6 +1928,7 @@
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
       const selectedProv = document.getElementById('filterProvince').value;
       const selectedCat = document.getElementById('filterCategory').value;
+      const selectedType = document.getElementById('filterType').value;
 
       // Toggle tombol clear pada search input
       document.getElementById('btnClearSearch').classList.toggle('visible', query.length > 0);
@@ -1888,15 +1937,17 @@
       state.filteredHospitals = state.allHospitals.filter(item => {
         const matchProv = selectedProv === 'ALL' || item.province === selectedProv;
         const matchCat = selectedCat === 'ALL' || item.category === selectedCat;
+        const matchType = selectedType === 'ALL' || item.hospitalType === selectedType;
         const matchQuery =
           query === '' ||
           item.name.toLowerCase().includes(query) ||
           item.city.toLowerCase().includes(query) ||
           item.province.toLowerCase().includes(query) ||
           item.address.toLowerCase().includes(query) ||
-          item.category.toLowerCase().includes(query);
+          item.category.toLowerCase().includes(query) ||
+          item.hospitalType.toLowerCase().includes(query);
 
-        return matchProv && matchCat && matchQuery;
+        return matchProv && matchCat && matchType && matchQuery;
       });
 
       renderHospitalMarkers();
@@ -2014,11 +2065,12 @@
 
       const selectedProv = document.getElementById('filterProvince').value;
       const selectedCat = document.getElementById('filterCategory').value;
+      const selectedType = document.getElementById('filterType').value;
       const query = document.getElementById('searchInput').value.trim().toLowerCase();
 
       // Kumpulan nama fasilitas yang sedang tampil untuk mencocokkan buffer
       const visibleNames = new Set(state.filteredHospitals.map(h => h.name.toLowerCase()));
-      const isFiltering = selectedProv !== 'ALL' || selectedCat !== 'ALL' || query !== '';
+      const isFiltering = selectedProv !== 'ALL' || selectedCat !== 'ALL' || selectedType !== 'ALL' || query !== '';
 
       const geoJsonLayer = L.geoJSON(state.allBuffers, {
         filter: feature => {
@@ -2419,12 +2471,14 @@
     });
     document.getElementById('filterProvince').addEventListener('change', () => applyFilters(true));
     document.getElementById('filterCategory').addEventListener('change', () => applyFilters(true));
+    document.getElementById('filterType').addEventListener('change', () => applyFilters(true));
 
     // Reset Filter & Fit Bounds
     document.getElementById('btnResetFilter').addEventListener('click', () => {
       document.getElementById('searchInput').value = '';
       document.getElementById('filterProvince').value = 'ALL';
       document.getElementById('filterCategory').value = 'ALL';
+      document.getElementById('filterType').value = 'ALL';
       if (state.nearestMode) setNearestMode(false);
       applyFilters(true);
     });
