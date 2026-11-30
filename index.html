@@ -210,11 +210,11 @@
     }
 
     .section-title {
-      font-size: 0.72rem;
-      font-weight: 600;
+      font-size: 0.76rem;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
-      color: var(--text-muted);
+      color: var(--text-heading);
       margin-bottom: 10px;
       display: flex;
       align-items: center;
@@ -1323,10 +1323,44 @@
           </div>
         </section>
 
-        <!-- 3. KONTROL LAYER PETA -->
+        <!-- 3. UKUR JARAK & JANGKAUAN RS TERDEKAT -->
         <section class="section-card">
           <div class="section-title">
-            <span>Kontrol Layer Peta</span>
+            <span>Ukur Jarak ke RS Terdekat</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 7px;">
+            <button id="btnLocateGPS" class="btn btn-primary" style="width: 100%;">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
+              Deteksi Lokasi Saya (GPS)
+            </button>
+            <button id="btnNearestMode" class="btn btn-analysis">
+              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              Pilih Titik di Peta
+            </button>
+          </div>
+
+          <div id="analysisResult" class="analysis-result">
+            <!-- Hasil jarak Haversine ke RS terdekat tampil di sini -->
+          </div>
+        </section>
+
+        <!-- 4. DAFTAR RUMAH SAKIT -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Daftar Rumah Sakit</span>
+            <span id="listCountLabel" style="font-weight: 600; color: var(--text-muted); text-transform: none;">0 data</span>
+          </div>
+
+          <div id="facilityList" class="facility-list">
+            <div class="empty-state">Memuat data rumah sakit...</div>
+          </div>
+        </section>
+
+        <!-- 5. PENGATURAN PETA -->
+        <section class="section-card">
+          <div class="section-title">
+            <span>Pengaturan Peta</span>
           </div>
 
           <div class="toggle-list">
@@ -1373,40 +1407,6 @@
                 <span class="slider"></span>
               </span>
             </label>
-          </div>
-        </section>
-
-        <!-- 4. UKUR JARAK & JANGKAUAN RS TERDEKAT -->
-        <section class="section-card">
-          <div class="section-title">
-            <span>Ukur Jarak ke RS Terdekat</span>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 7px;">
-            <button id="btnLocateGPS" class="btn btn-primary" style="width: 100%;">
-              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg>
-              Deteksi Lokasi Saya (GPS)
-            </button>
-            <button id="btnNearestMode" class="btn btn-analysis">
-              <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-              Pilih Titik di Peta
-            </button>
-          </div>
-
-          <div id="analysisResult" class="analysis-result">
-            <!-- Hasil jarak Haversine ke RS terdekat tampil di sini -->
-          </div>
-        </section>
-
-        <!-- 5. DAFTAR RUMAH SAKIT -->
-        <section class="section-card">
-          <div class="section-title">
-            <span>Daftar Rumah Sakit</span>
-            <span id="listCountLabel" style="font-weight: 600; color: var(--text-main);">0 data</span>
-          </div>
-
-          <div id="facilityList" class="facility-list">
-            <div class="empty-state">Memuat data rumah sakit...</div>
           </div>
         </section>
       </div>
