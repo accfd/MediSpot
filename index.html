@@ -739,27 +739,63 @@
       font-size: 0.78rem;
     }
 
-    /* Legenda Mengambang di Pojok Kanan Bawah */
+    /* Legenda Mengambang di Pojok Kanan Bawah (Bisa Dilipat) */
     .map-legend {
       position: absolute;
       bottom: 24px;
       right: 14px;
       z-index: 800;
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(6px);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 11px 13px;
+      padding: 10px 12px;
       box-shadow: var(--shadow-md);
       min-width: 175px;
       font-size: 0.76rem;
     }
 
-    .legend-title {
+    .map-legend.collapsed {
+      min-width: auto;
+      padding: 8px 11px;
+    }
+
+    .legend-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      font-family: inherit;
       font-weight: 700;
-      color: var(--text-main);
-      margin-bottom: 7px;
+      color: var(--text-heading);
       font-size: 0.78rem;
+    }
+
+    .legend-chevron {
+      width: 14px;
+      height: 14px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .map-legend.collapsed .legend-chevron {
+      transform: rotate(180deg);
+    }
+
+    .legend-body {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+
+    .map-legend.collapsed .legend-body {
+      display: none;
     }
 
     .legend-item {
@@ -1432,15 +1468,20 @@
       <!-- Kontainer Peta -->
       <div id="map"></div>
 
-      <!-- Legenda Peta -->
+      <!-- Legenda Peta (Bisa Dilipat / Dibuka) -->
       <div class="map-legend" id="mapLegend">
-        <div class="legend-title">Legenda Peta</div>
-        <div id="legendItems">
-          <!-- Diisi otomatis sesuai kategori di GeoJSON -->
-        </div>
-        <div class="legend-item" style="margin-top: 7px; padding-top: 6px; border-top: 1px solid #e2e8f0;">
-          <span class="legend-buffer"></span>
-          <span>Radius Jangkauan (5 km)</span>
+        <button id="btnToggleLegend" class="legend-header" type="button" aria-expanded="true" title="Tutup / buka legenda peta">
+          <span>Legenda Peta</span>
+          <svg class="legend-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="legend-body">
+          <div id="legendItems">
+            <!-- Diisi otomatis sesuai kategori di GeoJSON -->
+          </div>
+          <div class="legend-item" style="margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border);">
+            <span class="legend-buffer"></span>
+            <span>Radius Jangkauan (5 km)</span>
+          </div>
         </div>
       </div>
     </main>
@@ -2476,6 +2517,14 @@
     document.getElementById('btnCloseSidebar').addEventListener('click', () => toggleSidebar(false));
     document.getElementById('btnOpenSidebar').addEventListener('click', () => toggleSidebar(true));
     document.getElementById('btnCloseAlert').addEventListener('click', hideAlert);
+
+    // Toggle lipat/buka Legenda Peta
+    document.getElementById('btnToggleLegend').addEventListener('click', e => {
+      e.stopPropagation();
+      const legend = document.getElementById('mapLegend');
+      const collapsed = legend.classList.toggle('collapsed');
+      e.currentTarget.setAttribute('aria-expanded', String(!collapsed));
+    });
 
     // Pencarian & Filter
     document.getElementById('searchInput').addEventListener('input', () => applyFilters(false));
