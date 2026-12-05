@@ -1,6 +1,9 @@
 # File PDF materi/instruksi lokal (ukuran besar, tidak perlu di-push ke repo)
 docs/*.pdf
 
+# Arsip ZIP pengumpulan tugas (lokal)
+*_GIS.zip
+
 # File backup sementara QGIS
 *.qgz~
 *.qgs~
