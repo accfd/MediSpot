@@ -1,4 +1,4 @@
-# MediSpot — Sistem Informasi Geografis Pemetaan dan Analisis Jangkauan Fasilitas Kesehatan Berbasis WebGIS
+# MediSpot — Sistem Informasi Geografis Pemetaan dan Analisis Jangkauan Rumah Sakit Berbasis WebGIS
 
 Proyek **Tugas Besar OR II Laboratorium Rekayasa Data dan Business Intelligence (RDBI)** — Departemen Sistem Informasi, Universitas Andalas (Opsi C: Geographic Information System / Tema: Kesehatan).
 
