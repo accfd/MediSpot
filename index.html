@@ -1601,6 +1601,15 @@
        BAGIAN D: FUNGSI HELPER (NORMALISASI DATA, WARNA, ESCAPE HTML, HAVERSINE)
        ========================================================================= */
 
+    /** Membersihkan HTML entities bawaan dataset mentah (&quot;, &#39;, &amp;) */
+    function decodeHtmlEntities(str) {
+      return String(str)
+        .replace(/&quot;/gi, '"')
+        .replace(/&#0*39;|&apos;/gi, "'")
+        .replace(/&amp;/gi, '&')
+        .trim();
+    }
+
     /**
      * Mengambil nilai properti dari objek properties GeoJSON berdasarkan daftar alias.
      * Menggunakan pencarian case-insensitive agar toleran terhadap penamaan QGIS.
@@ -1612,12 +1621,12 @@
       for (const alias of aliasList) {
         // 1. Cek kecocokan persis
         if (properties[alias] !== undefined && properties[alias] !== null && String(properties[alias]).trim() !== '') {
-          return String(properties[alias]).trim();
+          return decodeHtmlEntities(properties[alias]);
         }
         // 2. Cek kecocokan tanpa membedakan huruf besar/kecil
         const matchedKey = keys.find(k => k.toLowerCase() === alias.toLowerCase());
         if (matchedKey && properties[matchedKey] !== undefined && properties[matchedKey] !== null && String(properties[matchedKey]).trim() !== '') {
-          return String(properties[matchedKey]).trim();
+          return decodeHtmlEntities(properties[matchedKey]);
         }
       }
       return fallbackValue;
